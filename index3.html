@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>10-Emerald Gallery</title>
+
+<style>
+
+/* =========================
+   GLOBAL (this is like the “reset everything so nothing acts weird” section)
+========================= */
+*{
+    margin:0; /* removes default browser spacing because browsers love chaos */
+    padding:0; /* same idea, we want full control */
+    box-sizing:border-box; /* makes width calculations not go insane */
+}
+
+body{
+    font-family:Arial, sans-serif; /* simple clean font so it looks like a real system UI */
+
+    background:url("background.png"); /* your main aesthetic background image */
+    background-size:cover; /* stretches it nicely so no ugly gaps */
+    background-position:center; /* keeps focus in the middle */
+    background-attachment:fixed; /* background stays still while scrolling (cool effect) */
+
+    color:white; /* default text color so everything is readable */
+}
+
+/* =========================
+   NAVBAR (top bar that holds navigation links)
+========================= */
+.navbar{
+    width:100%; /* full width so it spans the whole screen */
+
+    display:flex; /* puts logo + links in one row */
+    justify-content:space-between; /* pushes logo left, links right */
+    align-items:center; /* vertically centers everything nicely */
+
+    padding:18px 45px; /* spacing so nothing is cramped */
+
+    background:linear-gradient(
+        135deg,
+        rgba(0,90,40,0.95), /* dark green futuristic vibe */
+        rgba(0,35,15,0.98)
+    );
+
+    border-bottom:2px solid rgba(57,255,20,0.35); /* neon line to separate navbar */
+
+    box-shadow:
+        0 0 25px rgba(57,255,20,0.15), /* glow outside */
+        inset 0 0 20px rgba(57,255,20,0.08); /* soft inner glow */
+
+    position:sticky; /* sticks to top when scrolling */
+    top:0; /* always stays at top */
+    z-index:1000; /* makes sure navbar is ALWAYS above everything else */
+}
+
+/* LEFT SIDE (logo area) */
+.logo{
+    display:flex; /* puts image + text side by side */
+    align-items:center; /* centers them vertically */
+    gap:15px; /* space between icon and text */
+
+    font-size:30px; /* big enough to feel like a title */
+    font-weight:900; /* bold because this is branding */
+
+    color:#5dff1f; /* neon green aesthetic */
+
+    text-shadow:
+        0 0 10px rgba(57,255,20,0.45); /* glowing text effect so it pops */
+}
+
+.logo img{
+    width:55px; /* keeps icon small but visible */
+}
+
+/* NAV LINKS (the clickable page buttons) */
+.nav-links{
+    display:flex; /* makes links sit in a row */
+    gap:30px; /* spacing between buttons */
+}
+
+.nav-links a{
+    text-decoration:none; /* removes ugly underline */
+    color:white; /* default link color */
+    font-size:17px; /* readable size */
+    font-weight:bold; /* makes them feel like buttons */
+
+    padding:12px 18px; /* gives clickable area (important UX thing) */
+
+    border-radius:14px; /* rounded corners for modern UI look */
+
+    transition:0.25s; /* smooth hover animation so it doesn’t feel glitchy */
+}
+
+.nav-links a:hover{
+    background:rgba(57,255,20,0.15); /* soft highlight when hovering */
+
+    color:#7cff48; /* brighter green on hover */
+
+    box-shadow:0 0 12px rgba(57,255,20,0.25); /* glow effect when hovered */
+}
+
+/* ACTIVE PAGE (shows which page you're currently on) */
+.active{
+    background:rgba(57,255,20,0.18); /* highlighted background */
+
+    color:#7cff48 !important; /* forces green text even if overridden */
+
+    border:1px solid rgba(57,255,20,0.25); /* subtle border so it stands out */
+}
+
+/* =========================
+   MAIN CONTENT (everything below navbar)
+========================= */
+.main{
+    padding:50px; /* space around entire gallery so it doesn’t touch edges */
+}
+
+/* PAGE TITLE (big header text at top of gallery) */
+.page-title{
+    text-align:center; /* centers the title like a proper header */
+
+    font-size:56px; /* big dramatic text */
+    font-weight:900; /* extra bold for emphasis */
+
+    color:#5dff1f; /* neon green theme */
+
+    margin-bottom:55px; /* space before gallery starts */
+
+    text-shadow:
+        0 0 12px rgba(57,255,20,0.45); /* glow so it looks futuristic */
+}
+
+/* =========================
+   GALLERY GRID (this is the layout system for cards)
+========================= */
+.gallery{
+    display:grid; /* turns layout into a flexible grid system */
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(320px, 1fr)); /* auto adjusts columns based on screen size */
+
+    gap:35px; /* spacing between cards so it doesn’t feel crowded */
+}
+
+/* CARD (each event box) */
+.card{
+    overflow:hidden; /* hides image overflow so corners stay clean */
+
+    border-radius:28px; /* smooth rounded edges */
+
+    background:linear-gradient(
+        135deg,
+        rgba(0,90,40,0.92),
+        rgba(0,35,15,0.96)
+    ); /* same futuristic green theme as other pages */
+
+    border:1.5px solid rgba(57,255,20,0.35); /* neon outline */
+
+    box-shadow:
+        0 0 35px rgba(57,255,20,0.15),
+        inset 0 0 35px rgba(57,255,20,0.05); /* glow + depth effect */
+
+    transition:0.3s; /* smooth hover animation */
+}
+
+/* CARD HOVER (makes UI feel interactive) */
+.card:hover{
+    transform:translateY(-8px) scale(1.02); /* lifts card slightly */
+
+    box-shadow:
+        0 0 45px rgba(57,255,20,0.25),
+        inset 0 0 35px rgba(57,255,20,0.08); /* stronger glow on hover */
+}
+
+/* IMAGE INSIDE CARD */
+.card img{
+    width:100%; /* fills full card width */
+    height:250px; /* consistent height for all images */
+
+    object-fit:cover; /* prevents stretching, keeps image nice */
+
+    display:block; /* removes tiny bottom spacing bug */
+}
+
+/* TEXT AREA INSIDE CARD */
+.card-content{
+    padding:25px; /* space inside card so text isn’t cramped */
+}
+
+/* TITLE INSIDE CARD */
+.card-title{
+    font-size:28px; /* big enough to stand out */
+    font-weight:800; /* bold heading */
+
+    color:#7cff48; /* brighter green for titles */
+
+    margin-bottom:12px; /* spacing before description */
+}
+
+/* DESCRIPTION TEXT */
+.card-text{
+    color:rgba(255,255,255,0.85); /* slightly dim white for readability */
+
+    font-size:17px; /* readable paragraph size */
+
+    line-height:1.6; /* spacing between lines so it’s not squished */
+}
+
+/* FOOTER (bottom text) */
+.footer{
+    text-align:center; /* centers footer text */
+
+    margin-top:70px; /* space above footer */
+    margin-bottom:30px; /* space below footer */
+
+    color:rgba(255,255,255,0.7); /* softer text so it doesn’t overpower */
+
+    font-size:16px; /* small clean footer text */
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- =========================
+     NAVBAR (this is your navigation system, basically your website menu)
+========================= -->
+<div class="navbar">
+
+    <div class="logo">
+
+        <img src="Icon.png"> <!-- small identity icon -->
+
+        <div>10-Emerald</div> <!-- class identity / branding -->
+
+    </div>
+
+    <div class="nav-links">
+
+        <!-- links that let you switch pages -->
+        <a href="index.html">
+            Classmates
+        </a>
+
+        <a href="index2.html">
+            Attendance Tracker
+        </a>
+
+        <a href="index3.html" class="active">
+            Gallery
+        </a>
+
+    </div>
+
+</div>
+
+<!-- =========================
+     MAIN CONTENT (gallery section starts here)
+========================= -->
+<div class="main">
+
+    <!-- BIG TITLE (intro header for page) -->
+    <div class="page-title">
+        Highlights of Our 10-Emerald Journey
+    </div>
+
+    <!-- GRID CONTAINER (all cards live inside this) -->
+    <div class="gallery">
+
+        <!-- CARD 1 -->
+        <div class="card">
+
+            <img src="Lab.png">
+
+            <div class="card-content">
+
+                <div class="card-title">
+                    Laboratory Activity
+                </div>
+
+                <div class="card-text">
+                    Fun experiments, discoveries, and unforgettable
+                    moments during our laboratory activities.
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CARD 2 -->
+        <div class="card">
+
+            <img src="Cat.png">
+
+            <div class="card-content">
+
+                <div class="card-title">
+                    CAT Graduation
+                </div>
+
+                <div class="card-text">
+                    A memorable celebration that marked one of our
+                    proudest achievements together as a section.
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CARD 3 -->
+        <div class="card">
+
+            <img src="Intrams.png">
+
+            <div class="card-content">
+
+                <div class="card-title">
+                    Intramurals Event
+                </div>
+
+                <div class="card-text">
+                    Exciting sports competitions, teamwork,
+                    and unforgettable moments with classmates.
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CARD 4 -->
+        <div class="card">
+
+            <img src="ChristmasParty.png">
+
+            <div class="card-content">
+
+                <div class="card-title">
+                    Christmas Party
+                </div>
+
+                <div class="card-text">
+                    A fun-filled celebration with games,
+                    gifts, laughter, and unforgettable bonding.
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CARD 5 -->
+        <div class="card">
+
+            <img src="SlamDunk.png">
+
+            <div class="card-content">
+
+                <div class="card-title">
+                    Food Fair and Minimart
+                </div>
+
+                <div class="card-text">
+                    Delicious snacks, creative booths,
+                    and enjoyable experiences with classmates.
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CARD 6 -->
+        <div class="card">
+
+            <img src="JCO.png">
+
+            <div class="card-content">
+
+                <div class="card-title">
+                    Camp out Activity
+                </div>
+
+                <div class="card-text">
+                    A fun outdoor experience filled with bonding,
+                    teamwork, and memorable camp moments.
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CARD 7 -->
+        <div class="card">
+
+            <img src="Poetry.png">
+
+            <div class="card-content">
+
+                <div class="card-title">
+                    Poetry Competition
+                </div>
+
+                <div class="card-text">
+                    Showcasing creativity, expression,
+                    and powerful words through poetry performances.
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CARD 8 -->
+        <div class="card">
+
+            <img src="Lastday.png">
+
+            <div class="card-content">
+
+                <div class="card-title">
+                    Last Picture Together
+                </div>
+
+                <div class="card-text">
+                    One final memory captured together to remember
+                    all the friendships and moments we shared.
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER (final closing message of page) -->
+    <div class="footer">
+        Grade 10 - Emerald • School Year Memories
+    </div>
+
+</div>
+
+</body>
+</html>

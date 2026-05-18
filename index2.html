@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Grade 10 Attendance Tracker</title>
+
+<!-- PyScript -->
+<link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+<script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+
+<!-- NumPy + Matplotlib (this is basically the brain for graphs + math stuff) -->
+<py-config>
+packages = ["numpy", "matplotlib"]
+</py-config>
+
+<style>
+
+/* =========================
+   BODY
+========================= */
+
+/* whole page background setup
+this is what makes the site look like a full futuristic system instead of a plain boring white page */
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+
+    background:url("background.png");
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+
+    overflow-y:auto;
+    overflow-x:hidden;
+}
+
+/* =========================
+   NAVBAR
+========================= */
+
+/* top navigation bar
+this is basically your "switch between pages" control panel */
+.navbar{
+    width:100%;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:18px 30px;
+
+    background:linear-gradient(
+        135deg,
+        rgba(0,90,40,0.95),
+        rgba(0,35,15,0.98)
+    );
+
+    border-bottom:2px solid rgba(57,255,20,0.35);
+
+    box-shadow:
+        0 0 25px rgba(57,255,20,0.15),
+        inset 0 0 20px rgba(57,255,20,0.08);
+
+    position:fixed;
+    top:0;
+    left:0;
+
+    z-index:1000;
+
+    box-sizing:border-box;
+}
+
+/* LOGO AREA
+this is just the left side branding thing (icon + section name) */
+.logo{
+    display:flex;
+    align-items:center;
+    gap:15px;
+
+    font-size:30px;
+    font-weight:900;
+
+    color:#5dff1f;
+
+    text-shadow:
+        0 0 10px rgba(57,255,20,0.45);
+}
+
+/* logo image sizing
+prevents the icon from becoming way too big and breaking the navbar */
+.logo img{
+    width:55px;
+}
+
+/* NAV LINKS CONTAINER
+this holds all clickable page links */
+.nav-links{
+    display:flex;
+    gap:30px;
+}
+
+/* NAV LINKS STYLE
+these are your actual buttons in the navbar */
+.nav-links a{
+    text-decoration:none;
+
+    color:white;
+
+    font-size:17px;
+    font-weight:bold;
+
+    padding:12px 18px;
+
+    border-radius:14px;
+
+    transition:0.25s;
+}
+
+/* hover effect
+makes the UI feel alive instead of static */
+.nav-links a:hover{
+    background:rgba(57,255,20,0.15);
+
+    color:#7cff48;
+
+    box-shadow:0 0 12px rgba(57,255,20,0.25);
+}
+
+/* ACTIVE PAGE
+highlights what page you're currently on so you don't get lost */
+.active{
+    background:rgba(57,255,20,0.18);
+
+    color:#7cff48 !important;
+
+    border:1px solid rgba(57,255,20,0.25);
+}
+
+/* =========================
+   MAIN CONTAINER
+========================= */
+
+/* this holds left input side + right graph side */
+.container{
+    width:95%;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    gap:50px;
+
+    min-height:100vh;
+
+    padding-top:120px;
+
+    margin:auto;
+}
+
+/* =========================
+   LEFT SIDE
+========================= */
+
+/* left panel where you type inputs
+basically the control room for the graph */
+.left-side{
+    width:43%;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    padding:80px 40px;
+
+    background-color:#00140c;
+
+    /* grid lines = gives that sci-fi dashboard vibe */
+    background-image:
+        linear-gradient(rgba(0,255,100,0.45) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,100,0.45) 1px, transparent 1px);
+
+    background-size:44px 44px;
+
+    border-radius:25px;
+}
+
+/* FORM BOX
+this is the floating panel where inputs live */
+.form-box{
+    width:430px;
+
+    background:linear-gradient(
+        135deg,
+        rgba(0,90,40,0.92),
+        rgba(0,35,15,0.96)
+    );
+
+    padding:55px;
+
+    border-radius:40px;
+
+    border:1.5px solid rgba(57,255,20,0.35);
+
+    box-shadow:
+        0 0 40px rgba(57,255,20,0.18),
+        inset 0 0 40px rgba(57,255,20,0.08);
+}
+
+/* TITLE
+big glowing text at the top of the panel */
+.title{
+    color:#5dff1f;
+
+    font-size:62px;
+    font-weight:900;
+
+    line-height:1;
+
+    margin-bottom:45px;
+
+    text-shadow:
+        0 0 10px rgba(57,255,20,0.5);
+}
+
+/* LABELS
+these describe what each input is for */
+label{
+    display:block;
+
+    color:white;
+
+    font-size:20px;
+    font-weight:700;
+
+    margin-bottom:14px;
+    margin-top:28px;
+}
+
+/* INPUTS + DROPDOWN
+shared styling so everything looks consistent */
+input,
+select{
+    width:100%;
+
+    padding:22px 26px;
+
+    border-radius:22px;
+
+    border:3px solid rgba(197,255,166,0.8);
+
+    background:rgba(0,0,0,0.15);
+
+    color:white;
+
+    font-size:20px;
+
+    box-sizing:border-box;
+
+    outline:none;
+
+    transition:0.2s;
+}
+
+/* focus glow effect
+basically feedback when user clicks input */
+input:focus,
+select:focus{
+    box-shadow:0 0 15px rgba(57,255,20,0.35);
+}
+
+/* dropdown options styling */
+select option{
+    background:#01331d;
+    color:white;
+}
+
+/* placeholder text styling
+makes it readable but still subtle */
+input::placeholder{
+    color:rgba(255,255,255,0.55);
+}
+
+/* BUTTON */
+button{
+    width:100%;
+
+    margin-top:40px;
+
+    padding:24px;
+
+    border:none;
+
+    border-radius:22px;
+
+    background:#ececec;
+
+    font-size:24px;
+    font-weight:800;
+
+    cursor:pointer;
+
+    box-shadow:0 6px 0 #9b9b9b;
+
+    transition:0.2s;
+}
+
+/* hover = slight zoom (feels interactive) */
+button:hover{
+    transform:scale(1.02);
+}
+
+/* click = button presses down */
+button:active{
+    transform:translateY(4px);
+
+    box-shadow:0 2px 0 #777;
+}
+
+/* ERROR TEXT
+shows validation problems like empty input or invalid numbers */
+#error{
+    color:#ff4040;
+
+    text-align:center;
+
+    font-size:20px;
+    font-weight:bold;
+
+    margin-top:35px;
+
+    line-height:1.5;
+}
+
+/* =========================
+   GRAPH BOX
+========================= */
+
+/* right side output panel where graph appears */
+.graph-box{
+    width:760px;
+
+    padding:28px;
+
+    border-radius:18px;
+
+    border:2px solid #39ff14;
+
+    background:rgba(0,0,0,0.15);
+
+    position:relative;
+}
+
+/* decorative glowing corner (top left) */
+.graph-box::before{
+    content:"";
+
+    position:absolute;
+
+    top:-20px;
+    left:-20px;
+
+    width:70px;
+    height:70px;
+
+    border-top:5px solid #39ff14;
+    border-left:5px solid #39ff14;
+}
+
+/* decorative glowing corner (bottom right) */
+.graph-box::after{
+    content:"";
+
+    position:absolute;
+
+    bottom:-20px;
+    right:-20px;
+
+    width:70px;
+    height:70px;
+
+    border-bottom:5px solid #39ff14;
+    border-right:5px solid #39ff14;
+}
+
+/* graph image styling
+makes sure it always fits properly inside container */
+#graph{
+    width:100%;
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+/* for smaller screens like tablets/phones */
+@media(max-width:1100px){
+
+    .container{
+        flex-direction:column;
+        padding-top:150px;
+    }
+
+    .left-side,
+    .graph-box{
+        width:95%;
+    }
+
+    .form-box{
+        width:90%;
+    }
+
+    .title{
+        font-size:48px;
+    }
+}
+
+@media(max-width:900px){
+
+    .navbar{
+        flex-direction:column;
+        gap:15px;
+        padding:20px;
+    }
+
+    .nav-links{
+        flex-wrap:wrap;
+        justify-content:center;
+        gap:12px;
+    }
+
+    .title{
+        font-size:40px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- =========================
+     NAVBAR
+========================= -->
+
+<!-- this is the top menu where users switch pages -->
+<div class="navbar">
+
+    <div class="logo">
+
+        <!-- school/icon branding -->
+        <img src="Icon.png">
+
+        <div>10-Emerald</div>
+
+    </div>
+
+    <div class="nav-links">
+
+        <!-- link to classmates page -->
+        <a href="index.html">
+            Classmates
+        </a>
+
+        <!-- current page (attendance tracker) -->
+        <a href="index2.html" class="active">
+            Attendance Tracker
+        </a>
+
+        <!-- gallery page -->
+        <a href="index3.html">
+            Gallery
+        </a>
+
+    </div>
+
+</div>
+
+<!-- =========================
+     MAIN CONTENT
+========================= -->
+
+<div class="container">
+
+    <!-- LEFT SIDE -->
+    <div class="left-side">
+
+        <div class="form-box">
+
+            <div class="title">
+                Attendance Tracker
+            </div>
+
+            <label>Select Day</label>
+
+            <select id="day">
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+            </select>
+
+            <label>Absences (1-5 Only)</label>
+
+            <input
+                type="number"
+                id="absence"
+                placeholder="ENTER ABSENCES"
+                step="1"
+            >
+
+            <button id="submitBtn">
+                Generate Graph
+            </button>
+
+            <div id="error"></div>
+
+        </div>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="graph-box">
+
+        <img id="graph">
+
+    </div>
+
+</div>
+
+<!-- =========================
+     PYTHON LOGIC
+========================= -->
+
+<py-script>
+
+# importing browser bridge so Python can talk to HTML elements
+from pyscript import document, when
+
+# numpy helps with NaN (empty graph points)
+import numpy as np
+
+# matplotlib builds the graph
+import matplotlib.pyplot as plt
+
+# used to convert graph into image
+from io import BytesIO
+import base64
+
+# dictionary storing attendance data
+attendance = {}
+
+# function that redraws graph every time data changes
+def display_graph():
+
+    # fixed order of days so graph doesn't get messy
+    all_days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+
+    values = []
+
+    # loop through each day and collect values
+    for day in all_days:
+
+        # if data exists use it, otherwise leave blank (NaN)
+        if day in attendance:
+            values.append(attendance[day])
+
+        else:
+            values.append(np.nan)
+
+    # create graph canvas
+    fig, ax = plt.subplots(figsize=(9,6))
+
+    # make background transparent so UI shows through
+    fig.patch.set_alpha(0)
+    ax.set_facecolor("none")
+
+    # plot line graph (the actual data visualization)
+    ax.plot(
+        all_days,
+        values,
+        marker="o",
+        linewidth=4,
+        color="#39ff14",
+        markersize=11
+    )
+
+    # graph title
+    ax.set_title(
+        "Weekly Attendance (Absences)",
+        color="white",
+        fontsize=20,
+        pad=24
+    )
+
+    # axis labels
+    ax.set_xlabel(
+        "Day",
+        color="white",
+        fontsize=16,
+        labelpad=15
+    )
+
+    ax.set_ylabel(
+        "Number of Absences",
+        color="white",
+        fontsize=16,
+        labelpad=15
+    )
+
+    # grid lines for readability
+    ax.grid(True, color="#39ff14", alpha=0.22)
+
+    # limit graph scale
+    ax.set_ylim(0,5)
+
+    # tick styling
+    ax.tick_params(colors="white", labelsize=14)
+
+    # border styling
+    for spine in ax.spines.values():
+        spine.set_color("#39ff14")
+        spine.set_linewidth(2)
+
+    # convert plot into image format
+    buffer = BytesIO()
+
+    plt.savefig(
+        buffer,
+        format="png",
+        transparent=True,
+        bbox_inches="tight"
+    )
+
+    buffer.seek(0)
+
+    # encode image so browser can display it
+    image_base64 = base64.b64encode(buffer.read()).decode("utf-8")
+
+    # inject into HTML image tag
+    graph = document.getElementById("graph")
+
+    graph.src = "data:image/png;base64," + image_base64
+
+    plt.close()
+
+# show empty graph on load
+display_graph()
+
+# when submit button is clicked
+@when("click", "#submitBtn")
+def submit(event):
+
+    day = document.getElementById("day").value
+
+    absence = document.getElementById("absence").value
+
+    error = document.getElementById("error")
+
+    # validation checks
+    if absence == "":
+        error.innerHTML = "Please enter a value."
+        return
+
+    if "." in absence:
+        error.innerHTML = (
+            "Absences must be a whole number<br>"
+            "from 1 to 5 only."
+        )
+        return
+
+    absence_num = int(absence)
+
+    if absence_num < 1 or absence_num > 5:
+
+        error.innerHTML = (
+            "Absences must be a whole number<br>"
+            "from 1 to 5 only."
+        )
+
+    else:
+
+        error.innerHTML = ""
+
+        attendance[day] = absence_num
+
+        display_graph()
+
+        document.getElementById("absence").value = ""
+
+</py-script>
+
+</body>
+</html>

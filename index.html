@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Grade 10 Classmates System</title>
+
+<!-- PyScript
+this is the thing carrying the entire project honestly 😭
+it lets Python run INSIDE the browser without needing a backend -->
+<link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+<script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+
+<style>
+
+/* =========================
+   BODY
+========================= */
+
+/* whole website background setup
+basically if this didn't exist the website would look painfully plain */
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+
+    background:url("background.png");
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+
+    overflow-y:auto;
+    overflow-x:hidden;
+}
+
+/* =========================
+   NAVBAR
+========================= */
+
+/* top navigation bar
+kinda acts like the "main menu" of the website */
+.navbar{
+    width:100%;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:18px 30px;
+
+    background:linear-gradient(
+        135deg,
+        rgba(0,90,40,0.95),
+        rgba(0,35,15,0.98)
+    );
+
+    border-bottom:2px solid rgba(57,255,20,0.35);
+
+    box-shadow:
+        0 0 25px rgba(57,255,20,0.15),
+        inset 0 0 20px rgba(57,255,20,0.08);
+
+    position:fixed;
+    top:0;
+    left:0;
+
+    z-index:1000;
+
+    box-sizing:border-box;
+}
+
+/* LOGO */
+
+/* left side logo area
+this is where the icon + section name lives */
+.logo{
+    display:flex;
+    align-items:center;
+    gap:15px;
+
+    font-size:30px;
+    font-weight:900;
+
+    color:#5dff1f;
+
+    text-shadow:
+        0 0 10px rgba(57,255,20,0.45);
+}
+
+/* logo image sizing
+without this the icon might become gigantic and ruin everything */
+.logo img{
+    width:55px;
+}
+
+/* NAV LINKS */
+
+/* container holding all navigation buttons */
+.nav-links{
+    display:flex;
+    gap:30px;
+}
+
+/* actual navbar buttons */
+.nav-links a{
+    text-decoration:none;
+
+    color:white;
+
+    font-size:17px;
+    font-weight:bold;
+
+    padding:12px 18px;
+
+    border-radius:14px;
+
+    transition:0.25s;
+}
+
+/* hover effect because websites feel dead without hover animations */
+.nav-links a:hover{
+    background:rgba(57,255,20,0.15);
+
+    color:#7cff48;
+
+    box-shadow:0 0 12px rgba(57,255,20,0.25);
+}
+
+/* ACTIVE PAGE */
+
+/* highlights current page so user knows where they are
+otherwise navigation becomes confusing real fast */
+.active{
+    background:rgba(57,255,20,0.18);
+
+    color:#7cff48 !important;
+
+    border:1px solid rgba(57,255,20,0.25);
+}
+
+/* =========================
+   MAIN CONTAINER
+========================= */
+
+/* main flex container
+this basically splits left and right sections side-by-side */
+.container{
+    display:flex;
+
+    min-height:100vh;
+
+    padding-top:110px;
+}
+
+/* =========================
+   LEFT SIDE
+========================= */
+
+/* left panel where classmates appear */
+.left{
+    width:50%;
+
+    padding:30px;
+
+    color:white;
+
+    background:rgba(0,0,0,0.12);
+}
+
+/* TITLE */
+
+/* giant glowing title because subtlety left the chat */
+.title{
+    display:flex;
+    align-items:center;
+
+    color:#5dff1f;
+
+    font-size:46px;
+    font-weight:900;
+
+    line-height:1;
+
+    margin-bottom:25px;
+
+    text-shadow:
+        0 0 10px rgba(57,255,20,0.4);
+}
+
+/* ICON */
+
+/* title icon sizing */
+.title img{
+    width:95px;
+
+    margin-right:18px;
+}
+
+/* LIST BOX */
+
+/* futuristic container where classmates get displayed
+basically the "database viewer" area */
+.list-box{
+    margin-top:15px;
+
+    height:60vh;
+
+    overflow:auto;
+
+    padding:25px;
+
+    border-radius:24px;
+
+    background:linear-gradient(
+        135deg,
+        rgba(0,90,40,0.92),
+        rgba(0,35,15,0.96)
+    );
+
+    border:1.5px solid rgba(57,255,20,0.35);
+
+    box-shadow:
+        0 0 40px rgba(57,255,20,0.18),
+        inset 0 0 40px rgba(57,255,20,0.08);
+}
+
+/* LIST TITLE */
+
+/* text at the top of the classmates box */
+.list-box h2{
+    margin-top:0;
+
+    color:#7cff48;
+
+    font-size:28px;
+
+    margin-bottom:20px;
+}
+
+/* OUTPUT */
+
+/* every generated paragraph from Python gets styled here
+otherwise it would just look like boring default text */
+#output p{
+    background:rgba(255,255,255,0.05);
+
+    border:1px solid rgba(57,255,20,0.18);
+
+    padding:15px 18px;
+
+    border-radius:16px;
+
+    margin-bottom:14px;
+
+    line-height:1.5;
+
+    font-size:15px;
+
+    color:white;
+}
+
+/* =========================
+   RIGHT SIDE
+========================= */
+
+/* right panel where user inputs stuff */
+.right{
+    width:50%;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background-color:#00140c;
+
+    /* grid effect because futuristic dashboards apparently need grids 😭 */
+    background-image:
+        linear-gradient(rgba(0,255,100,0.45) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,100,0.45) 1px, transparent 1px);
+
+    background-size:44px 44px;
+
+    padding:40px 0;
+}
+
+/* FORM BOX */
+
+/* floating glassy form container */
+.form-box{
+    width:430px;
+
+    background:linear-gradient(
+        135deg,
+        rgba(0,90,40,0.92),
+        rgba(0,35,15,0.96)
+    );
+
+    padding:55px;
+
+    border-radius:40px;
+
+    text-align:center;
+
+    border:1.5px solid rgba(57,255,20,0.35);
+
+    box-shadow:
+        0 0 40px rgba(57,255,20,0.18),
+        inset 0 0 40px rgba(57,255,20,0.08);
+}
+
+/* INPUTS */
+
+/* all input boxes share same styling
+way easier than styling each individually */
+input{
+    display:block;
+
+    width:100%;
+
+    margin:24px auto;
+
+    padding:22px 26px;
+
+    border-radius:22px;
+
+    border:3px solid rgba(197,255,166,0.8);
+
+    background:rgba(0,0,0,0.15);
+
+    color:white;
+
+    font-size:20px;
+
+    box-sizing:border-box;
+
+    outline:none;
+
+    transition:0.2s;
+}
+
+/* glowing focus effect
+because users love shiny things */
+input:focus{
+    box-shadow:0 0 15px rgba(57,255,20,0.35);
+}
+
+/* placeholder text styling */
+input::placeholder{
+    color:rgba(255,255,255,0.55);
+
+    font-weight:bold;
+}
+
+/* BUTTON AREA */
+
+/* spacing container for buttons */
+.buttons{
+    margin-top:35px;
+}
+
+/* BUTTONS */
+
+/* button styling
+trying to make them feel kinda 3D and clickable */
+button{
+    padding:22px 34px;
+
+    border:none;
+
+    border-radius:22px;
+
+    margin:10px;
+
+    background:#ececec;
+
+    font-size:20px;
+    font-weight:800;
+
+    cursor:pointer;
+
+    box-shadow:0 6px 0 #9b9b9b;
+
+    transition:0.2s;
+}
+
+/* hover animation */
+button:hover{
+    transform:scale(1.03);
+}
+
+/* click effect
+button looks pressed down */
+button:active{
+    transform:translateY(4px);
+
+    box-shadow:0 2px 0 #777;
+}
+
+/* SCROLLBAR */
+
+/* custom scrollbar because default browser scrollbars are ugly honestly */
+.list-box::-webkit-scrollbar{
+    width:10px;
+}
+
+.list-box::-webkit-scrollbar-track{
+    background:#062215;
+    border-radius:10px;
+}
+
+.list-box::-webkit-scrollbar-thumb{
+    background:#39ff14;
+    border-radius:10px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+/* responsive mode
+basically saves the layout from exploding on phones */
+@media(max-width:900px){
+
+    .navbar{
+        flex-direction:column;
+        gap:15px;
+        padding:20px;
+    }
+
+    .nav-links{
+        flex-wrap:wrap;
+        justify-content:center;
+        gap:12px;
+    }
+
+    .container{
+        flex-direction:column;
+    }
+
+    .left,
+    .right{
+        width:100%;
+    }
+
+    .form-box{
+        width:90%;
+    }
+
+    .title{
+        font-size:36px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- =========================
+     NAVBAR
+========================= -->
+
+<!-- top navigation area
+lets user switch between all 3 pages without typing filenames manually -->
+<div class="navbar">
+
+    <div class="logo">
+
+        <!-- class logo/icon -->
+        <img src="Icon.png">
+
+        <!-- section name -->
+        <div>10-Emerald</div>
+
+    </div>
+
+    <div class="nav-links">
+
+        <!-- current page -->
+        <a href="index.html" class="active">
+            Classmates
+        </a>
+
+        <!-- attendance page -->
+        <a href="index2.html">
+            Attendance Tracker
+        </a>
+
+        <!-- gallery page -->
+        <a href="index3.html">
+            Gallery
+        </a>
+
+    </div>
+
+</div>
+
+<!-- =========================
+     MAIN CONTENT
+========================= -->
+
+<div class="container">
+
+    <!-- LEFT SIDE -->
+
+    <!-- this side displays classmates generated by Python -->
+    <div class="left">
+
+        <div class="title">
+
+            <!-- icon again because branding 🔥 -->
+            <img src="Icon.png">
+
+            <div>
+                Grade 10<br>
+                Classmates System
+            </div>
+
+        </div>
+
+        <!-- classmates output area -->
+        <div class="list-box">
+
+            <h2>Classmate List</h2>
+
+            <!-- Python injects paragraphs inside here -->
+            <div id="output"></div>
+
+        </div>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+
+    <!-- user control panel basically -->
+    <div class="right">
+
+        <div class="form-box">
+
+            <!-- name input -->
+            <input id="name" placeholder="NAME">
+
+            <!-- section input -->
+            <input id="section" placeholder="SECTION">
+
+            <!-- subject input -->
+            <input id="subject" placeholder="SUBJECT">
+
+            <div class="buttons">
+
+                <!-- adds classmate into list -->
+                <button id="addBtn">
+                    Add to List
+                </button>
+
+                <!-- displays everything -->
+                <button id="showBtn">
+                    Show List
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =========================
+     PYTHON
+========================= -->
+<py-script>
+
+# imports browser tools so Python can interact with HTML
+# honestly this is the reason the buttons even work
+from pyscript import document, when
+
+# class blueprint
+# every classmate object follows this structure
+class Classmate:
+
+    # constructor function
+    # automatically runs whenever a new classmate gets created
+    def __init__(
+        self,
+        name,
+        section,
+        favorite_subject
+    ):
+        self.name = name
+        self.section = section
+        self.favorite_subject = favorite_subject
+
+    # introduction function
+    # returns a formatted sentence using f-strings
+    def introduce(self):
+
+        return (
+            f"Hi! I'm {self.name} "
+            f"from {self.section}. "
+            f"My favorite subject is "
+            f"{self.favorite_subject}."
+        )
+
+# starter data
+# pretending these classmates already existed in the system beforehand
+classmates = [
+
+    Classmate("Joshua", "10-Emerald", "English"),
+    Classmate("Wilwen", "10-Emerald", "Math"),
+    Classmate("Opdesh", "10-Emerald", "ICT"),
+    Classmate("Matt Sky", "10-Emerald", "Science"),
+    Classmate("Lewis", "10-Emerald", "Social Studies")
+]
+
+# when add button gets clicked
+# this function automatically runs
+@when("click", "#addBtn")
+def add_classmate(event):
+
+    # gets values typed by user
+    name = document.getElementById("name").value
+    section = document.getElementById("section").value
+    subject = document.getElementById("subject").value
+
+    # basic validation
+    # stops empty inputs from being added because that would be goofy
+    if name and section and subject:
+
+        # creates new object then adds it into list
+        classmates.append(
+            Classmate(name, section, subject)
+        )
+
+        # clears inputs after adding
+        # saves user from manually deleting text every time
+        document.getElementById("name").value = ""
+        document.getElementById("section").value = ""
+        document.getElementById("subject").value = ""
+
+# when show list button gets clicked
+@when("click", "#showBtn")
+def show_list(event):
+
+    # grabs output container from HTML
+    output_div = document.getElementById("output")
+
+    # clears previous output first
+    # prevents duplicate spam from happening
+    output_div.innerHTML = ""
+
+    # loops through every classmate object
+    for c in classmates:
+
+        # injects formatted paragraph into HTML
+        output_div.innerHTML += (
+            f"<p>{c.introduce()}</p>"
+        )
+
+</py-script>
+
+</body>
+</html>
